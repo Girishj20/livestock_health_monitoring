@@ -36,7 +36,9 @@ class BaseConfig:
         or default_db
     )
     if raw_db_url.startswith('postgres://'):
-        raw_db_url = raw_db_url.replace('postgres://', 'postgresql://', 1)
+        raw_db_url = raw_db_url.replace('postgres://', 'postgresql+psycopg://', 1)
+    elif raw_db_url.startswith('postgresql://'):
+        raw_db_url = raw_db_url.replace('postgresql://', 'postgresql+psycopg://', 1)
     SQLALCHEMY_DATABASE_URI = raw_db_url
     IS_EPHEMERAL_DB = IS_VERCEL and SQLALCHEMY_DATABASE_URI.startswith('sqlite:')
     if SQLALCHEMY_DATABASE_URI.startswith('postgresql'):

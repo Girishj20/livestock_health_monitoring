@@ -158,7 +158,7 @@ def test_config_detects_ephemeral_and_normalizes_postgres_url(monkeypatch):
 
     monkeypatch.setenv("POSTGRES_URL", "postgres://user:pass@db.example.com:5432/livestock")
     importlib.reload(config)
-    assert config.BaseConfig.SQLALCHEMY_DATABASE_URI == "postgresql://user:pass@db.example.com:5432/livestock"
+    assert config.BaseConfig.SQLALCHEMY_DATABASE_URI == "postgresql+psycopg://user:pass@db.example.com:5432/livestock"
     assert config.BaseConfig.IS_EPHEMERAL_DB is False
 
     # Restore clean config module state
