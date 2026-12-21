@@ -19,10 +19,15 @@
                 <i class="bi {% if db_ok %}bi-database-check{% else %}bi-database-slash{% endif %}"></i>
             </div>
             <h5 class="fw-bold mb-1">Database Connectivity</h5>
-            <span class="badge {% if db_ok %}bg-success{% else %}bg-danger{% endif %} px-3 py-1 rounded-pill mb-2">
-                {{ 'OPERATIONAL' if db_ok else 'FAILURE' }}
+            <span class="badge {% if not db_ok %}bg-danger{% elif is_ephemeral_db %}bg-warning text-dark{% else %}bg-success{% endif %} px-3 py-1 rounded-pill mb-2">
+                {% if not db_ok %}FAILURE{% elif is_ephemeral_db %}TEMPORARY STORAGE{% else %}OPERATIONAL{% endif %}
             </span>
-            <p class="small text-muted mb-0">SQLAlchemy ORM engine connection and query responsiveness verified.</p>
+            <p class="small text-muted mb-0">
+                Backend: <strong>{{ db_backend_label }}</strong>
+                {% if is_ephemeral_db %}
+                <br><span class="text-danger">Set <code>DATABASE_URL</code> (PostgreSQL) in Vercel to keep saved data after logout and restarts.</span>
+                {% endif %}
+            </p>
         </div>
     </div>
 

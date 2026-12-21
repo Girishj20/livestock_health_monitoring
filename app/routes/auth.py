@@ -45,27 +45,34 @@ def register():
         if role not in ('farmer', 'veterinarian', 'farm_manager'):
             role = 'farmer'
 
-        user = User(
-            full_name=full_name,
-            email=email,
-            role=role,
-            phone=phone,
-            account_status='active'
-        )
-        user.set_password(password)
-        db_session.add(user)
-        db_session.commit()
-
-        # If user is a farmer/manager and specified a farm name, create their default farm
-        if role in ('farmer', 'farm_manager') and farm_name:
-            farm = Farm(
-                farm_name=farm_name,
-                owner_id=user.id,
-                location=farm_location,
-                farm_type='Dairy'
+        try:
+            user = User(
+                full_name=full_name,
+                email=email,
+                role=role,
+                phone=phone,
+                account_status='active'
             )
-            db_session.add(farm)
+            user.set_password(password)
+            db_session.add(user)
+            db_session.flush()
+
+            # If user is a farmer/manager and specified a farm name, create their default farm atomically
+            if role in ('farmer', 'farm_manager') and farm_name:
+                farm = Farm(
+                    farm_name=farm_name,
+                    owner_id=user.id,
+                    location=farm_location,
+                    farm_type='Dairy',
+                    status='active'
+                )
+                db_session.add(farm)
+
             db_session.commit()
+        except Exception:
+            db_session.rollback()
+            flash("Unable to complete registration right now. Please try again.", "danger")
+            return render_template('auth/register.html', full_name=full_name, email=email, phone=phone, farm_name=farm_name)
 
         log_audit(actor=user, action='USER_REGISTER', entity_type='User', entity_id=user.id, details=f"Registered as {role}")
 

@@ -28,10 +28,27 @@ class BaseConfig:
     os.makedirs(INSTANCE_PATH, exist_ok=True)
     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
     
-    raw_db_url = os.environ.get('DATABASE_URL', default_db)
+    raw_db_url = (
+        os.environ.get('DATABASE_URL')
+        or os.environ.get('POSTGRES_URL')
+        or os.environ.get('POSTGRES_PRISMA_URL')
+        or os.environ.get('POSTGRES_URL_NON_POOLING')
+        or default_db
+    )
     if raw_db_url.startswith('postgres://'):
         raw_db_url = raw_db_url.replace('postgres://', 'postgresql://', 1)
     SQLALCHEMY_DATABASE_URI = raw_db_url
+    IS_EPHEMERAL_DB = IS_VERCEL and SQLALCHEMY_DATABASE_URI.startswith('sqlite:')
+    if SQLALCHEMY_DATABASE_URI.startswith('postgresql'):
+        DB_BACKEND_LABEL = 'PostgreSQL (Persistent)'
+    elif SQLALCHEMY_DATABASE_URI.startswith('mysql'):
+        DB_BACKEND_LABEL = 'MySQL (Persistent)'
+    elif SQLALCHEMY_DATABASE_URI == 'sqlite:///:memory:':
+        DB_BACKEND_LABEL = 'SQLite (In-Memory Testing)'
+    elif IS_EPHEMERAL_DB:
+        DB_BACKEND_LABEL = 'SQLite (Temporary /tmp - Not Persistent on Vercel)'
+    else:
+        DB_BACKEND_LABEL = 'SQLite (Local Persistent File)'
     
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 16 * 1024 * 1024))  # 16 MB max
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}

@@ -22,10 +22,11 @@ def create_app(config_name=None):
         # Ensure all models are imported and tables created
         from app import models as app_models
         create_all_tables()
-        
-        # Auto-seed initial reference data and demo accounts if needed (e.g. On Vercel /tmp)
-        from app.utils.auto_seeder import ensure_initial_seed
-        ensure_initial_seed()
+
+        # Auto-seed initial reference data and demo accounts if enabled and not testing
+        if app.config.get('SEED_SAMPLE_DATA', True) and not app.config.get('TESTING'):
+            from app.utils.auto_seeder import ensure_initial_seed
+            ensure_initial_seed()
 
     # Context processors for all Jinja templates
     @app.context_processor
@@ -42,7 +43,9 @@ def create_app(config_name=None):
             'csrf_token': generate_csrf_token(),
             'current_user': user,
             'unread_notifications_count': unread_count,
-            'app_name': 'Livestock Health Monitoring System'
+            'app_name': 'Livestock Health Monitoring System',
+            'is_ephemeral_db': bool(app.config.get('IS_EPHEMERAL_DB', False)),
+            'db_backend_label': app.config.get('DB_BACKEND_LABEL', 'SQLite')
         }
 
     # Register blueprints

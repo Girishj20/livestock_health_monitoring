@@ -120,5 +120,7 @@ def system_health():
         db_ok=db_ok,
         models_ok=models_exist,
         disk_free_gb=disk_free_gb,
-        models_dir=models_dir
+        models_dir=models_dir,
+        is_ephemeral_db=bool(current_app.config.get('IS_EPHEMERAL_DB', False)),
+        db_backend_label=current_app.config.get('DB_BACKEND_LABEL', 'SQLite')
     )
